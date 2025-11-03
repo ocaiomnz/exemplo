@@ -1,0 +1,1910 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAPEA – Sistema de Apoio Pedagógico Digital</title>
+  <meta name="description" content="SAPEA – MVP do Sistema de Apoio Pedagógico Digital Personalizado para crianças no espectro autista">
+
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --sapea-primary: #3f8cff;
+      --sapea-primary-dark: #2f6ad1;
+      --sapea-accent: #7dd3fc;
+      --sapea-bg: #f7fafc;
+      --sapea-success: #10b981;
+      --sapea-warning: #f59e0b;
+      --sapea-danger: #ef4444;
+    }
+    
+    body { 
+      background-color: var(--sapea-bg);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    
+    /* Navegação entre telas */
+    .screen {
+      display: none;
+      min-height: calc(100vh - 80px);
+      padding: 2rem 0;
+    }
+    .screen.active { display: block; }
+    
+    /* Header fixo */
+    .navbar {
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .brand-gradient {
+      background: linear-gradient(135deg, var(--sapea-primary), var(--sapea-accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 700;
+    }
+    
+    /* Cards */
+    .card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #eef4ff, #dbeafe);
+      color: var(--sapea-primary);
+      font-size: 1.5rem;
+    }
+    
+    .task-card {
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    .task-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+    }
+    
+    .task-card.completed {
+      opacity: 0.7;
+      border-left: 4px solid var(--sapea-success);
+    }
+    
+    /* Botão de Emergência */
+    .emergency-btn {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--sapea-danger), #dc2626);
+      color: white;
+      border: none;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+      z-index: 1000;
+      animation: pulse 2s infinite;
+    }
+    .emergency-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6);
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4); }
+      50% { box-shadow: 0 4px 20px rgba(239, 68, 68, 0.7); }
+    }
+    
+    /* CAA Grid */
+    .caa-button {
+      min-height: 120px;
+      font-size: 1.1rem;
+      border: 2px solid #e5e7eb;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .caa-button:hover {
+      border-color: var(--sapea-primary);
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(63, 140, 255, 0.2);
+    }
+    .caa-button:active {
+      transform: scale(0.98);
+      background-color: #eef4ff;
+    }
+    
+    /* Progresso */
+    .progress-ring {
+      width: 120px;
+      height: 120px;
+    }
+    
+    /* Rotinas */
+    .routine-time {
+      font-size: 0.9rem;
+      color: var(--sapea-primary);
+      font-weight: 600;
+    }
+    
+    /* Badges */
+    .badge-custom {
+      padding: 0.35em 0.65em;
+      font-weight: 500;
+    }
+    
+    /* Animações */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-in;
+    }
+    
+    /* Scrollbar customizada */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: var(--sapea-primary); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--sapea-primary-dark); }
+    /* Chart styling */
+    .chart-wrapper { position: relative; height: 360px; }
+    @media (max-width: 576px) { .chart-wrapper { height: 260px; } }
+    /* Login screens */
+    #screen-login-criancas {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffd6e8 0%, #c8e6ff 50%, #ffe4b5 100%);
+      animation: gradientShift 8s ease infinite;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background: linear-gradient(135deg, #ffd6e8 0%, #c8e6ff 50%, #ffe4b5 100%); }
+      50% { background: linear-gradient(135deg, #c8e6ff 0%, #ffe4b5 50%, #ffd6e8 100%); }
+    }
+    #screen-login-adultos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    }
+    .login-card-child {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      border: 3px solid #ff6b9d;
+    }
+    .login-card-adult {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border: 1px solid #dee2e6;
+    }
+    .profile-card {
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    .profile-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.15) !important;
+    }
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 1rem;
+    }
+    /* Estilo sério para adultos */
+    .adult-mode {
+      --sapea-primary: #2c3e50;
+      --sapea-primary-dark: #1a252f;
+      --sapea-accent: #34495e;
+    }
+    .adult-mode .card {
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .adult-mode .btn {
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    /* Estilo divertido para crianças */
+    .child-mode {
+      --sapea-primary: #ff6b9d;
+      --sapea-primary-dark: #ff4d7a;
+      --sapea-accent: #4ecdc4;
+    }
+    .child-mode body {
+      background: linear-gradient(135deg, #fff0f5 0%, #e6f3ff 100%);
+    }
+    .child-mode .card {
+      border-radius: 20px;
+      border: 3px solid #ffd700;
+      box-shadow: 0 8px 24px rgba(255, 107, 157, 0.2);
+    }
+    .child-mode .btn {
+      border-radius: 16px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .child-mode .btn-primary {
+      background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+      border: none;
+      box-shadow: 0 4px 15px rgba(255, 107, 157, 0.4);
+    }
+    .child-mode .btn-success {
+      background: linear-gradient(135deg, #4ecdc4, #44a08d);
+      border: none;
+    }
+    .child-mode .btn-danger {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+      border: none;
+    }
+    /* Child screen simplified */
+    .child-screen-simple {
+      padding: 1.5rem;
+    }
+    .child-action-btn {
+      min-height: 120px;
+      font-size: 1.2rem;
+      border-radius: 16px;
+      border: 3px solid;
+    }
+    .preference-tag {
+      display: inline-block;
+      padding: 0.4em 0.8em;
+      margin: 0.2em;
+      background: #eef4ff;
+      border: 1px solid #dbeafe;
+      border-radius: 20px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Tela Inicial - Escolha de Tipo -->
+  <div id="screen-login-inicial" class="screen active">
+    <div class="container px-3 py-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-6">
+          <div class="text-center mb-5">
+            <h1 class="display-3 brand-gradient mb-3">SAPEA</h1>
+            <p class="lead text-muted">Sistema de Apoio Pedagógico Digital</p>
+          </div>
+          <div class="row g-4">
+            <div class="col-md-6">
+              <div class="card border-0 shadow-lg login-card-child text-center p-4" onclick="mostrarLoginCriancas()" style="cursor: pointer;">
+                <div class="profile-avatar mx-auto mb-3" style="background: linear-gradient(135deg, #ff6b9d, #4ecdc4); color: white; width: 100px; height: 100px; font-size: 3rem;">
+                  <i class="bi bi-emoji-smile"></i>
+                </div>
+                <h3 class="fw-bold mb-2">Área da Criança</h3>
+                <p class="text-muted">Divertido e colorido!</p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card border-0 shadow-lg login-card-adult text-center p-4" onclick="mostrarLoginAdultos()" style="cursor: pointer;">
+                <div class="profile-avatar mx-auto mb-3" style="background: linear-gradient(135deg, #2c3e50, #34495e); color: white; width: 100px; height: 100px; font-size: 3rem;">
+                  <i class="bi bi-briefcase"></i>
+                </div>
+                <h3 class="fw-bold mb-2">Área de Professores</h3>
+                <p class="text-muted">Profissionais e responsáveis</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela de Login para Crianças -->
+  <div id="screen-login-criancas" class="screen">
+    <div class="container px-3 py-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="card login-card-child p-4">
+            <div class="text-center mb-4">
+              <button class="btn btn-outline-secondary btn-sm mb-3" onclick="mostrarTelaInicial()">
+                <i class="bi bi-arrow-left"></i> Voltar
+              </button>
+              <h1 class="display-5 mb-2" style="color: #ff6b9d;">👋 Olá, Amigo!</h1>
+              <p class="lead text-muted">Escolha seu perfil para começar</p>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="card border-3 border-primary profile-card" style="border-color: #ff6b9d !important;" onclick="fazerLogin('crianca-x')">
+                  <div class="card-body text-center p-4">
+                    <div class="profile-avatar mx-auto mb-3" style="background: linear-gradient(135deg, #ff6b9d, #ff8fab); color: white;">
+                      <i class="bi bi-emoji-smile"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">Criança X</h5>
+                    <p class="text-muted small mb-0">8 anos | 1.20m</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card border-3 border-success profile-card" style="border-color: #4ecdc4 !important;" onclick="fazerLogin('crianca-y')">
+                  <div class="card-body text-center p-4">
+                    <div class="profile-avatar mx-auto mb-3" style="background: linear-gradient(135deg, #4ecdc4, #44a08d); color: white;">
+                      <i class="bi bi-emoji-laughing"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">Criança Y</h5>
+                    <p class="text-muted small mb-0">10 anos | 1.35m</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card border-3 border-info profile-card" style="border-color: #ffd700 !important;" onclick="fazerLogin('crianca-z')">
+                  <div class="card-body text-center p-4">
+                    <div class="profile-avatar mx-auto mb-3" style="background: linear-gradient(135deg, #ffd700, #ffed4e); color: #333;">
+                      <i class="bi bi-emoji-heart-eyes"></i>
+                    </div>
+                    <h5 class="card-title fw-bold">Criança Z</h5>
+                    <p class="text-muted small mb-0">7 anos | 1.15m</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela de Login para Adultos (com senha) -->
+  <div id="screen-login-adultos" class="screen">
+    <div class="container px-3 py-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="card login-card-adult p-4">
+            <div class="text-center mb-4">
+              <button class="btn btn-outline-secondary btn-sm mb-3" onclick="mostrarTelaInicial()">
+                <i class="bi bi-arrow-left"></i> Voltar
+              </button>
+              <h1 class="h3 fw-bold mb-2">Área de Acesso</h1>
+              <p class="text-muted">Faça login para continuar</p>
+            </div>
+            <form id="formLoginAdulto" onsubmit="validarLoginAdulto(event)">
+              <div class="mb-3">
+                <label class="form-label">Usuário</label>
+                <select class="form-select" id="usuarioSelect" required>
+                  <option value="">Selecione seu perfil...</option>
+                  <option value="pai">Pai (Responsável de X e Y)</option>
+                  <option value="mae">Mãe (Responsável de Z)</option>
+                  <option value="professor-a">Professor A (Professor de X e Y)</option>
+                  <option value="professor-b">Professor B (Professor de Z)</option>
+                  <option value="diretor">Diretor da Escola</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Senha</label>
+                <input type="password" class="form-control" id="senhaInput" placeholder="Digite qualquer senha (MVP)" required>
+                <small class="text-muted">Para MVP, qualquer senha é aceita</small>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">Entrar</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <nav id="main-navbar" class="navbar navbar-expand-lg bg-white border-bottom sticky-top" style="display: none;">
+    <div class="container-fluid px-3 px-md-4">
+      <a class="navbar-brand d-flex align-items-center" href="#" onclick="showScreen('dashboard'); return false;">
+        <span class="fs-4 brand-gradient">SAPEA</span>
+        <span class="ms-2 small text-muted d-none d-md-inline">Sistema de Apoio Pedagógico Digital</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-center gap-2">
+          <li class="nav-item">
+            <a class="nav-link" href="#" onclick="showScreen('dashboard'); return false;">
+              <i class="bi bi-house-door"></i> <span class="d-none d-lg-inline">Início</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" onclick="showScreen('rotinas'); return false;">
+              <i class="bi bi-calendar2-check"></i> <span class="d-none d-lg-inline">Rotinas</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" onclick="showScreen('atividades'); return false;">
+              <i class="bi bi-clipboard-check"></i> <span class="d-none d-lg-inline">Atividades</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" onclick="showScreen('caa'); return false;">
+              <i class="bi bi-chat-dots"></i> <span class="d-none d-lg-inline">CAA</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" onclick="showScreen('progresso'); return false;">
+              <i class="bi bi-graph-up"></i> <span class="d-none d-lg-inline">Progresso</span>
+            </a>
+          </li>
+          <li class="nav-item ms-auto">
+            <div class="d-flex align-items-center gap-2">
+              <span class="text-muted small" id="current-user-name"></span>
+              <button class="btn btn-outline-secondary btn-sm" onclick="fazerLogout()">
+                <i class="bi bi-box-arrow-right"></i> <span class="d-none d-lg-inline">Sair</span>
+        </button>
+      </div>
+          </li>
+              </ul>
+            </div>
+          </div>
+    </nav>
+
+  <!-- Dashboard -->
+  <div id="screen-dashboard" class="screen">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="row mb-4">
+        <div class="col">
+          <h1 class="h3 fw-bold">Dashboard</h1>
+          <p class="text-muted">Visão geral das atividades e rotinas do dia</p>
+        </div>
+          </div>
+      
+      <!-- Cards de Resumo -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="text-muted small">Rotinas Hoje</div>
+                  <div class="h4 mb-0 fw-bold" id="resumo-rotinas">0</div>
+            </div>
+                <div class="card-icon"><i class="bi bi-calendar2-check"></i></div>
+          </div>
+        </div>
+              </div>
+                </div>
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="text-muted small">Atividades</div>
+                  <div class="h4 mb-0 fw-bold" id="resumo-atividades">0</div>
+            </div>
+                <div class="card-icon"><i class="bi bi-clipboard-check"></i></div>
+          </div>
+        </div>
+            </div>
+          </div>
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+        <div>
+                  <div class="text-muted small">Concluídas</div>
+                  <div class="h4 mb-0 fw-bold text-success" id="resumo-concluidas">0</div>
+            </div>
+                <div class="card-icon" style="background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: var(--sapea-success);"><i class="bi bi-check-circle"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="text-muted small">Progresso</div>
+                  <div class="h4 mb-0 fw-bold text-primary" id="resumo-progresso">0%</div>
+        </div>
+                <div class="card-icon" style="background: linear-gradient(135deg, #eef4ff, #dbeafe); color: var(--sapea-primary);"><i class="bi bi-graph-up"></i></div>
+      </div>
+    </div>
+        </div>
+      </div>
+    </div>
+      
+      <!-- Próximas Rotinas -->
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 pb-0">
+              <h5 class="card-title mb-0">Próximas Rotinas de Hoje</h5>
+              </div>
+            <div class="card-body">
+              <div id="dashboard-rotinas">
+                <p class="text-muted text-center py-4">Nenhuma rotina agendada para hoje</p>
+              </div>
+              </div>
+              </div>
+              </div>
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 pb-0">
+              <h5 class="card-title mb-0">Atividades Recentes</h5>
+          </div>
+            <div class="card-body">
+              <div id="dashboard-atividades">
+                <p class="text-muted text-center py-4">Nenhuma atividade registrada</p>
+        </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+                  </div>
+                </div>
+
+  <!-- Tela de Rotinas -->
+  <div id="screen-rotinas" class="screen">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="row mb-4">
+        <div class="col">
+          <h1 class="h3 fw-bold">Rotinas Diárias</h1>
+          <p class="text-muted">Organize a rotina diária com lembretes visuais</p>
+              </div>
+        <div class="col-auto">
+          <button class="btn btn-primary" onclick="showModalRotina()">
+            <i class="bi bi-plus-circle"></i> Nova Rotina
+          </button>
+            </div>
+          </div>
+      
+      <div class="row g-3" id="lista-rotinas">
+        <!-- Rotinas serão inseridas aqui via JavaScript -->
+        </div>
+      </div>
+    </div>
+
+  <!-- Tela de Atividades -->
+  <div id="screen-atividades" class="screen">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="row mb-4">
+        <div class="col">
+          <h1 class="h3 fw-bold">Atividades Pedagógicas</h1>
+          <p class="text-muted">Gerencie atividades personalizadas com níveis de dificuldade</p>
+            </div>
+        <div class="col-auto">
+          <button class="btn btn-primary" onclick="showModalAtividade()">
+            <i class="bi bi-plus-circle"></i> Nova Atividade
+          </button>
+          </div>
+        </div>
+      
+      <div class="row g-3" id="lista-atividades">
+        <!-- Atividades serão inseridas aqui via JavaScript -->
+              </div>
+              </div>
+          </div>
+
+  <!-- Tela de CAA -->
+  <div id="screen-caa" class="screen">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="row mb-4">
+        <div class="col">
+          <h1 class="h3 fw-bold">Comunicação Aumentativa e Alternativa (CAA)</h1>
+          <p class="text-muted">Recursos visuais para comunicação</p>
+        </div>
+                  </div>
+      
+      <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+          <div class="row g-3" id="grid-caa">
+            <!-- Botões CAA serão inseridos aqui -->
+            </div>
+          </div>
+        </div>
+      
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white">
+          <h5 class="mb-0">Mensagem Selecionada</h5>
+                  </div>
+            <div class="card-body">
+          <div class="alert alert-info mb-0" id="caa-mensagem">
+            <i class="bi bi-info-circle"></i> Selecione um botão acima para exibir a mensagem
+            </div>
+          </div>
+        </div>
+          </div>
+        </div>
+
+  <!-- Tela Simplificada para Crianças -->
+  <div id="screen-crianca" class="screen">
+    <div class="container-fluid px-3 px-md-4 child-screen-simple">
+      <div class="row mb-4">
+        <div class="col">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h1 class="h3 fw-bold" id="crianca-nome">Olá!</h1>
+              <p class="text-muted" id="crianca-info"></p>
+              <div id="crianca-gostos" class="mt-2"></div>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm" onclick="fazerLogout()" title="Sair">
+              <i class="bi bi-box-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <button class="btn btn-primary w-100 child-action-btn" onclick="showScreen('crianca-atividades')">
+            <i class="bi bi-clipboard-check fs-1 d-block mb-2"></i>
+            <strong>Minhas Atividades</strong>
+          </button>
+        </div>
+        <div class="col-md-4">
+          <button class="btn btn-success w-100 child-action-btn" onclick="showScreen('caa')">
+            <i class="bi bi-chat-dots fs-1 d-block mb-2"></i>
+            <strong>Comunicar</strong>
+          </button>
+        </div>
+        <div class="col-md-4">
+          <button class="btn btn-danger w-100 child-action-btn" onclick="mostrarEmergencia()">
+            <i class="bi bi-exclamation-triangle fs-1 d-block mb-2"></i>
+            <strong>Preciso de Ajuda</strong>
+          </button>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+              <h5 class="mb-0">Minhas Atividades de Hoje</h5>
+            </div>
+            <div class="card-body">
+              <div id="crianca-atividades-lista">
+                <p class="text-muted text-center py-4">Carregando atividades...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+  
+  <!-- Tela de Atividades Simplificada para Crianças -->
+  <div id="screen-crianca-atividades" class="screen">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="row mb-4">
+        <div class="col">
+          <button class="btn btn-outline-secondary mb-3" onclick="showScreen('crianca')">
+            <i class="bi bi-arrow-left"></i> Voltar
+          </button>
+          <h1 class="h3 fw-bold">Minhas Atividades</h1>
+          </div>
+        </div>
+      <div class="row g-3" id="crianca-lista-atividades">
+        <!-- Atividades serão inseridas aqui -->
+          </div>
+        </div>
+      </div>
+
+  <!-- Tela de Progresso -->
+  <div id="screen-progresso" class="screen">
+    <div class="container-fluid px-3 px-md-4">
+      <div class="row mb-4">
+        <div class="col">
+          <h1 class="h3 fw-bold">Acompanhamento de Progresso</h1>
+          <p class="text-muted">Visualize o desempenho e exporte relatórios</p>
+    </div>
+        <div class="col-auto">
+          <button class="btn btn-outline-primary" onclick="exportarRelatorio()">
+            <i class="bi bi-download"></i> Exportar Relatório
+          </button>
+    </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm text-center">
+            <div class="card-body py-4">
+              <div class="progress-ring mx-auto mb-3">
+                <svg width="120" height="120">
+                  <circle cx="60" cy="60" r="50" stroke="#e5e7eb" stroke-width="8" fill="none"/>
+                  <circle cx="60" cy="60" r="50" stroke="var(--sapea-primary)" stroke-width="8" fill="none" 
+                          stroke-dasharray="314" id="progress-circle" transform="rotate(-90 60 60)"/>
+                </svg>
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.5rem; font-weight: bold;" id="progress-percent">0%</div>
+        </div>
+              <h5 class="mb-0">Taxa de Conclusão</h5>
+        </div>
+      </div>
+    </div>
+        <div class="col-md-8">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+              <h5 class="mb-0">Estatísticas</h5>
+            </div>
+            <div class="card-body">
+              <div class="row g-3" id="estatisticas">
+                <!-- Estatísticas serão inseridas aqui -->
+            </div>
+          </div>
+        </div>
+            </div>
+          </div>
+      
+      <div class="row mt-4">
+        <div class="col">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+              <h5 class="mb-0">Humor x Atividades — Outubro</h5>
+              <small class="text-muted">Correlação: <span id="mood-corr">–</span></small>
+          </div>
+            <div class="card-body">
+              <div class="chart-wrapper">
+                <canvas id="chart-humor" aria-label="Gráfico de humor diário e atividades concluídas no mês de outubro" role="img"></canvas>
+        </div>
+              <div class="small text-muted mt-2" id="mood-legend">
+                1=depressivo, 2=triste, 3=moderado, 4=alegre, 5=feliz
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+      <div class="row mt-4">
+        <div class="col">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+              <h5 class="mb-0">Histórico de Atividades</h5>
+        </div>
+            <div class="card-body">
+              <div id="historico-atividades">
+                <p class="text-muted text-center py-4">Nenhum histórico disponível</p>
+        </div>
+      </div>
+    </div>
+      </div>
+    </div>
+        </div>
+        </div>
+
+  <!-- Botão de Emergência -->
+  <button class="emergency-btn" onclick="mostrarEmergencia()" title="Botão de Emergência" aria-label="Botão de Emergência">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+  </button>
+
+  <!-- Modal: Nova/Editar Rotina -->
+  <div class="modal fade" id="modalRotina" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalRotinaTitle">Nova Rotina</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formRotina">
+            <input type="hidden" id="rotinaId">
+            <div class="mb-3">
+              <label class="form-label">Título da Rotina</label>
+              <input type="text" class="form-control" id="rotinaTitulo" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Horário</label>
+              <input type="time" class="form-control" id="rotinaHorario" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Descrição</label>
+              <textarea class="form-control" id="rotinaDescricao" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Ícone</label>
+              <select class="form-select" id="rotinaIcone">
+                <option value="bi-sunrise">Manhã</option>
+                <option value="bi-cup-hot">Café</option>
+                <option value="bi-book">Estudos</option>
+                <option value="bi-egg-fried">Refeição</option>
+                <option value="bi-moon">Noite</option>
+                <option value="bi-activity">Exercício</option>
+                <option value="bi-heart">Cuidados</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">
+                <input type="checkbox" id="rotinaRecorrente" class="form-check-input me-2">
+                Rotina recorrente (diária)
+              </label>
+          </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="salvarRotina()">Salvar</button>
+        </div>
+      </div>
+    </div>
+    </div>
+
+  <!-- Modal: Seleção de Criança (para Professores) -->
+  <div class="modal fade" id="modalSelecionarCrianca" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Selecionar Criança</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-3">Para qual criança você deseja criar a atividade?</p>
+          <div id="lista-criancas-professor" class="d-grid gap-2">
+            <!-- Será preenchido via JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Nova/Editar Atividade -->
+  <div class="modal fade" id="modalAtividade" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalAtividadeTitle">Nova Atividade</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="atividade-crianca-info" class="alert alert-info mb-3" style="display: none;">
+            <i class="bi bi-person-circle"></i> <strong>Atividade para:</strong> <span id="crianca-selecionada-nome"></span>
+          </div>
+          <form id="formAtividade">
+            <input type="hidden" id="atividadeId">
+            <div class="row">
+              <div class="col-md-8 mb-3">
+                <label class="form-label">Título da Atividade</label>
+                <input type="text" class="form-control" id="atividadeTitulo" required>
+            </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Dificuldade</label>
+                <select class="form-select" id="atividadeDificuldade" required>
+                  <option value="facil">Fácil</option>
+                  <option value="medio">Médio</option>
+                  <option value="dificil">Difícil</option>
+                </select>
+            </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Descrição</label>
+              <textarea class="form-control" id="atividadeDescricao" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Meta Pedagógica</label>
+              <input type="text" class="form-control" id="atividadeMeta">
+          </div>
+            <div class="mb-3">
+              <label class="form-label">Categoria</label>
+              <select class="form-select" id="atividadeCategoria">
+                <option value="cognitiva">Cognitiva</option>
+                <option value="social">Social</option>
+                <option value="motora">Motora</option>
+                <option value="comunicacao">Comunicação</option>
+              </select>
+            </div>
+          </form>
+            </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="salvarAtividade()">Salvar</button>
+            </div>
+            </div>
+          </div>
+  </div>
+
+  <!-- Modal: Emergência -->
+  <div class="modal fade" id="modalEmergencia" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-danger">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title"><i class="bi bi-exclamation-triangle-fill"></i> Botão de Emergência</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p>Selecione uma ação de emergência:</p>
+          <div class="d-grid gap-2">
+            <button class="btn btn-outline-danger" onclick="acaoEmergencia('preciso-ajuda')">
+              <i class="bi bi-hand-raised"></i> Preciso de Ajuda
+            </button>
+            <button class="btn btn-outline-danger" onclick="acaoEmergencia('nao-estou-bem')">
+              <i class="bi bi-emoji-frown"></i> Não Estou Bem
+            </button>
+            <button class="btn btn-outline-danger" onclick="acaoEmergencia('preciso-pausa')">
+              <i class="bi bi-pause-circle"></i> Preciso de uma Pausa
+            </button>
+            <button class="btn btn-outline-danger" onclick="acaoEmergencia('contato-responsavel')">
+              <i class="bi bi-telephone"></i> Contatar Responsável
+            </button>
+          </div>
+          <div id="emergencia-resultado" class="mt-3"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  
+  <script>
+    // Dados (localStorage)
+    const STORAGE_KEYS = {
+      ROTINAS: 'sapea_rotinas',
+      ATIVIDADES: 'sapea_atividades',
+      PROGRESSO: 'sapea_progresso',
+      CAA: 'sapea_caa',
+      PERFIS: 'sapea_perfis',
+      USUARIO_ATUAL: 'sapea_usuario_atual'
+    };
+
+    // Perfis de exemplo
+    const PERFIS_EXEMPLO = {
+      'crianca-x': {
+        id: 'crianca-x',
+        nome: 'Criança X',
+        tipo: 'crianca',
+        idade: 8,
+        altura: 1.20,
+        gostos: ['Desenhar', 'Ler histórias', 'Brincar com blocos', 'Música', 'Animais'],
+        responsaveis: ['pai'],
+        professores: ['professor-a'],
+        diretor: 'diretor'
+      },
+      'crianca-y': {
+        id: 'crianca-y',
+        nome: 'Criança Y',
+        tipo: 'crianca',
+        idade: 10,
+        altura: 1.35,
+        gostos: ['Matemática', 'Jogos de tabuleiro', 'Ciências', 'Esportes', 'Tecnologia'],
+        responsaveis: ['pai'],
+        professores: ['professor-a'],
+        diretor: 'diretor'
+      },
+      'crianca-z': {
+        id: 'crianca-z',
+        nome: 'Criança Z',
+        tipo: 'crianca',
+        idade: 7,
+        altura: 1.15,
+        gostos: ['Dança', 'Artes', 'Contar histórias', 'Natureza', 'Cores'],
+        responsaveis: ['mae'],
+        professores: ['professor-b'],
+        diretor: 'diretor'
+      },
+      'pai': {
+        id: 'pai',
+        nome: 'Pai',
+        tipo: 'responsavel',
+        criancas: ['crianca-x', 'crianca-y']
+      },
+      'mae': {
+        id: 'mae',
+        nome: 'Mãe',
+        tipo: 'responsavel',
+        criancas: ['crianca-z']
+      },
+      'professor-a': {
+        id: 'professor-a',
+        nome: 'Professor A',
+        tipo: 'professor',
+        criancas: ['crianca-x', 'crianca-y']
+      },
+      'professor-b': {
+        id: 'professor-b',
+        nome: 'Professor B',
+        tipo: 'professor',
+        criancas: ['crianca-z']
+      },
+      'diretor': {
+        id: 'diretor',
+        nome: 'Diretor da Escola',
+        tipo: 'diretor',
+        criancas: ['crianca-x', 'crianca-y', 'crianca-z']
+      }
+    };
+
+    let usuarioAtual = null;
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', function() {
+      // Carregar perfis no localStorage se não existirem
+      if (!localStorage.getItem(STORAGE_KEYS.PERFIS)) {
+        localStorage.setItem(STORAGE_KEYS.PERFIS, JSON.stringify(PERFIS_EXEMPLO));
+      }
+      
+      // Verificar se há usuário logado
+      const usuarioSalvo = localStorage.getItem(STORAGE_KEYS.USUARIO_ATUAL);
+      if (usuarioSalvo) {
+        usuarioAtual = JSON.parse(usuarioSalvo);
+        fazerLogin(usuarioAtual.id, true);
+      } else {
+        mostrarTelaInicial();
+      }
+    });
+
+    // ========== NAVEGAÇÃO DE TELAS DE LOGIN ==========
+    function mostrarTelaInicial() {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-login-inicial').classList.add('active');
+      document.getElementById('main-navbar').style.display = 'none';
+      document.body.classList.remove('adult-mode', 'child-mode');
+    }
+
+    function mostrarLoginCriancas() {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-login-criancas').classList.add('active');
+    }
+
+    function mostrarLoginAdultos() {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-login-adultos').classList.add('active');
+    }
+
+    function validarLoginAdulto(event) {
+      event.preventDefault();
+      const usuarioId = document.getElementById('usuarioSelect').value;
+      const senha = document.getElementById('senhaInput').value;
+      
+      if (!usuarioId) {
+        alert('Selecione um usuário!');
+        return;
+      }
+      
+      if (!senha) {
+        alert('Digite uma senha!');
+        return;
+      }
+      
+      // Senha falsa - qualquer senha aceita no MVP
+      fazerLogin(usuarioId);
+    }
+
+    // ========== SISTEMA DE LOGIN/PERFIS ==========
+    function fazerLogin(perfilId, skipCheck = false) {
+      const perfis = JSON.parse(localStorage.getItem(STORAGE_KEYS.PERFIS) || JSON.stringify(PERFIS_EXEMPLO));
+      const perfil = perfis[perfilId];
+      
+      if (!perfil) {
+        alert('Perfil não encontrado!');
+        return;
+      }
+      
+      usuarioAtual = perfil;
+      localStorage.setItem(STORAGE_KEYS.USUARIO_ATUAL, JSON.stringify(usuarioAtual));
+      
+      // Esconder todas as telas de login
+      document.querySelectorAll('[id^="screen-login"]').forEach(s => s.classList.remove('active'));
+      
+      // Aplicar estilos baseado no tipo
+      if (usuarioAtual.tipo === 'crianca') {
+        document.body.classList.add('child-mode');
+        document.body.classList.remove('adult-mode');
+        document.getElementById('main-navbar').style.display = 'none';
+        mostrarTelaCrianca();
+      } else {
+        document.body.classList.add('adult-mode');
+        document.body.classList.remove('child-mode');
+        document.getElementById('main-navbar').style.display = 'flex';
+        document.getElementById('current-user-name').textContent = usuarioAtual.nome;
+        mostrarTelaAdmin();
+      }
+      
+      // Inicializar dados
+      inicializarCAA();
+      carregarDados();
+      if (usuarioAtual.tipo !== 'crianca') {
+        atualizarDashboard();
+        atualizarProgresso();
+        inicializarGraficoHumor();
+      }
+    }
+
+    function fazerLogout() {
+      if (confirm('Deseja sair do sistema?')) {
+        usuarioAtual = null;
+        localStorage.removeItem(STORAGE_KEYS.USUARIO_ATUAL);
+        document.body.classList.remove('adult-mode', 'child-mode');
+        mostrarTelaInicial();
+      }
+    }
+
+    function mostrarTelaCrianca() {
+      const perfil = usuarioAtual;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-crianca').classList.add('active');
+      
+      // Atualizar informações da criança
+      document.getElementById('crianca-nome').textContent = `Olá, ${perfil.nome}!`;
+      document.getElementById('crianca-info').textContent = `${perfil.idade} anos | ${perfil.altura}m`;
+      
+      // Mostrar gostos pessoais
+      const gostosContainer = document.getElementById('crianca-gostos');
+      if (perfil.gostos && perfil.gostos.length > 0) {
+        gostosContainer.innerHTML = '<strong>Meus gostos:</strong> ' + 
+          perfil.gostos.map(g => `<span class="preference-tag">${g}</span>`).join('');
+      } else {
+        gostosContainer.innerHTML = '';
+      }
+      
+      // Carregar atividades da criança
+      carregarAtividadesCrianca();
+    }
+
+    function mostrarTelaAdmin() {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-dashboard').classList.add('active');
+    }
+
+    function carregarAtividadesCrianca() {
+      const atividades = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATIVIDADES) || '[]');
+      const container = document.getElementById('crianca-atividades-lista');
+      
+      // Filtrar atividades da criança (em produção, filtraria por perfil)
+      const atividadesHoje = atividades.slice(0, 5); // Simplificado
+      
+      if (atividadesHoje.length === 0) {
+        container.innerHTML = '<p class="text-muted text-center py-4">Nenhuma atividade para hoje. Divirta-se!</p>';
+      } else {
+        container.innerHTML = atividadesHoje.map(a => `
+          <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+            <div>
+              <h6 class="mb-1">${a.titulo}</h6>
+              <small class="text-muted">${a.categoria}</small>
+            </div>
+            ${!a.concluida ? 
+              `<button class="btn btn-sm btn-success" onclick="marcarAtividadeConcluidaCrianca('${a.titulo}')">
+                <i class="bi bi-check"></i> Concluir
+              </button>` : 
+              '<span class="badge bg-success"><i class="bi bi-check-circle"></i> Feito!</span>'
+            }
+          </div>
+        `).join('');
+      }
+    }
+
+    function marcarAtividadeConcluidaCrianca(titulo) {
+      const atividades = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATIVIDADES) || '[]');
+      const atividade = atividades.find(a => a.titulo === titulo);
+      if (atividade) {
+        atividade.concluida = true;
+        atividade.concluidaEm = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEYS.ATIVIDADES, JSON.stringify(atividades));
+        carregarAtividadesCrianca();
+        alert('Parabéns! Atividade concluída! 🎉');
+      }
+    }
+
+    // Navegação entre telas
+    function showScreen(screenId) {
+      // Verificar se é criança tentando acessar tela admin
+      if (usuarioAtual && usuarioAtual.tipo === 'crianca' && 
+          !['crianca', 'crianca-atividades', 'caa'].includes(screenId)) {
+        alert('Esta tela é apenas para professores e responsáveis.');
+        return;
+      }
+      
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const screen = document.getElementById('screen-' + screenId);
+      if (screen) {
+        screen.classList.add('active');
+        screen.classList.add('fade-in');
+        
+        // Atualizar dados específicos da tela
+        if (screenId === 'rotinas') carregarRotinas();
+        else if (screenId === 'atividades') carregarAtividades();
+        else if (screenId === 'progresso') { atualizarProgresso(); renderizarGraficoHumor(); }
+        else if (screenId === 'crianca') { mostrarTelaCrianca(); }
+        else if (screenId === 'crianca-atividades') { carregarAtividadesCriancaLista(); }
+      }
+    }
+
+    function carregarAtividadesCriancaLista() {
+      const atividades = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATIVIDADES) || '[]');
+      const container = document.getElementById('crianca-lista-atividades');
+      
+      if (atividades.length === 0) {
+        container.innerHTML = '<div class="col-12"><div class="card border-0 shadow-sm"><div class="card-body text-center py-5"><i class="bi bi-clipboard-x fs-1 text-muted mb-3"></i><p class="text-muted">Nenhuma atividade cadastrada ainda.</p></div></div></div>';
+        return;
+      }
+      
+      container.innerHTML = atividades.map((a, i) => `
+        <div class="col-md-6 col-lg-4">
+          <div class="card border-0 shadow-sm ${a.concluida ? 'border-success' : ''}">
+            <div class="card-body">
+              <h5 class="card-title">${a.titulo}</h5>
+              <p class="text-muted small mb-2">${a.descricao || 'Sem descrição'}</p>
+              <div class="mb-2">
+                <span class="badge bg-secondary">${a.categoria}</span>
+                <span class="badge bg-info">${a.dificuldade}</span>
+              </div>
+              ${a.concluida ? 
+                '<div class="alert alert-success mb-0 py-2"><i class="bi bi-check-circle"></i> Concluída!</div>' :
+                `<button class="btn btn-success w-100" onclick="marcarAtividadeConcluidaCrianca('${a.titulo}'); showScreen('crianca-atividades');">
+                  <i class="bi bi-check"></i> Marcar como concluída
+                </button>`
+              }
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ========== ROTINAS ==========
+    function carregarRotinas() {
+      const rotinas = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROTINAS) || '[]');
+      const container = document.getElementById('lista-rotinas');
+      
+      if (rotinas.length === 0) {
+        container.innerHTML = '<div class="col-12"><div class="card border-0 shadow-sm"><div class="card-body text-center py-5"><i class="bi bi-calendar-x fs-1 text-muted mb-3"></i><p class="text-muted">Nenhuma rotina cadastrada. Clique em "Nova Rotina" para começar.</p></div></div></div>';
+          return;
+        }
+      
+      container.innerHTML = rotinas.map((r, i) => `
+        <div class="col-md-6 col-lg-4">
+          <div class="card border-0 shadow-sm task-card">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <h5 class="card-title mb-1">${r.titulo}</h5>
+                  <div class="routine-time"><i class="bi ${r.icone}"></i> ${r.horario}</div>
+                </div>
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-primary" onclick="editarRotina(${i})" title="Editar"><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-outline-danger" onclick="excluirRotina(${i})" title="Excluir"><i class="bi bi-trash"></i></button>
+                </div>
+              </div>
+              <p class="text-muted small mb-2">${r.descricao || 'Sem descrição'}</p>
+              ${r.recorrente ? '<span class="badge bg-info badge-custom"><i class="bi bi-repeat"></i> Diária</span>' : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function showModalRotina(id = null) {
+      const modal = new bootstrap.Modal(document.getElementById('modalRotina'));
+      document.getElementById('modalRotinaTitle').textContent = id !== null ? 'Editar Rotina' : 'Nova Rotina';
+      
+      if (id !== null) {
+        const rotinas = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROTINAS) || '[]');
+        const r = rotinas[id];
+        document.getElementById('rotinaId').value = id;
+        document.getElementById('rotinaTitulo').value = r.titulo;
+        document.getElementById('rotinaHorario').value = r.horario;
+        document.getElementById('rotinaDescricao').value = r.descricao || '';
+        document.getElementById('rotinaIcone').value = r.icone;
+        document.getElementById('rotinaRecorrente').checked = r.recorrente || false;
+      } else {
+        document.getElementById('formRotina').reset();
+        document.getElementById('rotinaId').value = '';
+      }
+      
+      modal.show();
+    }
+
+    function salvarRotina() {
+      const form = document.getElementById('formRotina');
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      
+      const rotinas = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROTINAS) || '[]');
+      const id = document.getElementById('rotinaId').value;
+      const rotina = {
+        titulo: document.getElementById('rotinaTitulo').value,
+        horario: document.getElementById('rotinaHorario').value,
+        descricao: document.getElementById('rotinaDescricao').value,
+        icone: document.getElementById('rotinaIcone').value,
+        recorrente: document.getElementById('rotinaRecorrente').checked,
+        criadoEm: id ? rotinas[id].criadoEm : new Date().toISOString()
+      };
+      
+      if (id) {
+        rotinas[id] = rotina;
+      } else {
+        rotinas.push(rotina);
+      }
+      
+      localStorage.setItem(STORAGE_KEYS.ROTINAS, JSON.stringify(rotinas));
+      bootstrap.Modal.getInstance(document.getElementById('modalRotina')).hide();
+      carregarRotinas();
+      atualizarDashboard();
+    }
+
+    function editarRotina(id) {
+      showModalRotina(id);
+    }
+
+    function excluirRotina(id) {
+      if (confirm('Tem certeza que deseja excluir esta rotina?')) {
+        const rotinas = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROTINAS) || '[]');
+        rotinas.splice(id, 1);
+        localStorage.setItem(STORAGE_KEYS.ROTINAS, JSON.stringify(rotinas));
+        carregarRotinas();
+        atualizarDashboard();
+      }
+    }
+
+    // ========== ATIVIDADES ==========
+    function carregarAtividades() {
+      const atividades = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATIVIDADES) || '[]');
+      const container = document.getElementById('lista-atividades');
+      
+      if (atividades.length === 0) {
+        container.innerHTML = '<div class="col-12"><div class="card border-0 shadow-sm"><div class="card-body text-center py-5"><i class="bi bi-clipboard-x fs-1 text-muted mb-3"></i><p class="text-muted">Nenhuma atividade cadastrada. Clique em "Nova Atividade" para começar.</p></div></div></div>';
+        return;
+      }
+      
+      const badges = {
+        facil: 'bg-success',
+        medio: 'bg-warning',
+        dificil: 'bg-danger'
+      };
+      
+      container.innerHTML = atividades.map((a, i) => `
+        <div class="col-md-6 col-lg-4">
+          <div class="card border-0 shadow-sm task-card ${a.concluida ? 'completed' : ''}">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="flex-grow-1">
+                  <h5 class="card-title mb-1">${a.titulo}</h5>
+                  <span class="badge ${badges[a.dificuldade]} badge-custom">${a.dificuldade.charAt(0).toUpperCase() + a.dificuldade.slice(1)}</span>
+                  <span class="badge bg-secondary badge-custom ms-1">${a.categoria}</span>
+                </div>
+                <div class="btn-group btn-group-sm">
+                  ${!a.concluida ? `<button class="btn btn-outline-success" onclick="marcarAtividadeConcluida(${i})" title="Concluir"><i class="bi bi-check"></i></button>` : ''}
+                  <button class="btn btn-outline-primary" onclick="editarAtividade(${i})" title="Editar"><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-outline-danger" onclick="excluirAtividade(${i})" title="Excluir"><i class="bi bi-trash"></i></button>
+                </div>
+              </div>
+              <p class="text-muted small mb-2">${a.descricao || 'Sem descrição'}</p>
+              ${a.meta ? `<p class="small mb-0"><strong>Meta:</strong> ${a.meta}</p>` : ''}
+              ${a.concluida ? '<span class="badge bg-success mt-2"><i class="bi bi-check-circle"></i> Concluída</span>' : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    let criancaSelecionadaParaAtividade = null;
+
+    function showModalAtividade(id = null) {
+      // Se for editar, não precisa selecionar criança
+      if (id !== null) {
+        const modal = new bootstrap.Modal(document.getElementById('modalAtividade'));
+        document.getElementById('modalAtividadeTitle').textContent = 'Editar Atividade';
+        
+        const atividades = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATIVIDADES) || '[]');
+        const a = atividades[id];
+        document.getElementById('atividadeId').value = id;
+        document.getElementById('atividadeTitulo').value = a.titulo;
+        document.getElementById('atividadeDificuldade').value = a.dificuldade;
+        document.getElementById('atividadeDescricao').value = a.descricao || '';
+        document.getElementById('atividadeMeta').value = a.meta || '';
+        document.getElementById('atividadeCategoria').value = a.categoria;
+        criancaSelecionadaParaAtividade = a.criancaId || null;
+        
+        // Mostrar info da criança se existir
+        if (a.criancaId) {
+          const perfis = JSON.parse(localStorage.getItem(STORAGE_KEYS.PERFIS) || JSON.stringify(PERFIS_EXEMPLO));
+          const crianca = perfis[a.criancaId];
+          if (crianca) {
+            document.getElementById('crianca-selecionada-nome').textContent = `${crianca.nome} (${crianca.idade} anos)`;
+            document.getElementById('atividade-crianca-info').style.display = 'block';
+          }
+        } else {
+          document.getElementById('atividade-crianca-info').style.display = 'none';
+        }
+        
+        modal.show();
+        return;
+      }
+      
+      // Se for criar nova atividade E for professor, mostrar modal de seleção de criança
+      if (usuarioAtual && usuarioAtual.tipo === 'professor') {
+        mostrarModalSelecionarCrianca();
+      } else {
+        // Para diretor ou outros, pode criar diretamente
+        criancaSelecionadaParaAtividade = null;
+        document.getElementById('atividade-crianca-info').style.display = 'none';
+        const modal = new bootstrap.Modal(document.getElementById('modalAtividade'));
+        document.getElementById('modalAtividadeTitle').textContent = 'Nova Atividade';
+        document.getElementById('formAtividade').reset();
+        document.getElementById('atividadeId').value = '';
+        modal.show();
+      }
+    }
+
+    function mostrarModalSelecionarCrianca() {
+      const perfis = JSON.parse(localStorage.getItem(STORAGE_KEYS.PERFIS) || JSON.stringify(PERFIS_EXEMPLO));
+      const container = document.getElementById('lista-criancas-professor');
+      
+      if (!usuarioAtual || !usuarioAtual.criancas) {
+        alert('Erro: Nenhuma criança vinculada ao perfil.');
+        return;
+      }
+      
+      container.innerHTML = usuarioAtual.criancas.map(criancaId => {
+        const crianca = perfis[criancaId];
+        if (!crianca) return '';
+        return `
+          <button type="button" class="btn btn-outline-primary btn-lg text-start" onclick="selecionarCriancaParaAtividade('${criancaId}')">
+            <i class="bi bi-person-circle me-2"></i>
+            <strong>${crianca.nome}</strong><br>
+            <small class="text-muted">${crianca.idade} anos | ${crianca.altura}m</small>
+          </button>
+        `;
+      }).join('');
+      
+      const modal = new bootstrap.Modal(document.getElementById('modalSelecionarCrianca'));
+      modal.show();
+    }
+
+    function selecionarCriancaParaAtividade(criancaId) {
+      criancaSelecionadaParaAtividade = criancaId;
+      bootstrap.Modal.getInstance(document.getElementById('modalSelecionarCrianca')).hide();
+      
+      // Mostrar informação da criança selecionada
+      const perfis = JSON.parse(localStorage.getItem(STORAGE_KEYS.PERFIS) || JSON.stringify(PERFIS_EXEMPLO));
+      const crianca = perfis[criancaId];
+      if (crianca) {
+        document.getElementById('crianca-selecionada-nome').textContent = `${crianca.nome} (${crianca.idade} anos)`;
+        document.getElementById('atividade-crianca-info').style.display = 'block';
+      }
+      
+      // Abrir modal de atividade
+      const modal = new bootstrap.Modal(document.getElementById('modalAtividade'));
+      document.getElementById('modalAtividadeTitle').textContent = 'Nova Atividade';
+      document.getElementById('formAtividade').reset();
+      document.getElementById('atividadeId').value = '';
+      modal.show();
+    }
+
+    function salvarAtividade() {
+      const form = document.getElementById('formAtividade');
+      if (!form.checkValidity()) {
+        form.reportValidity();
+          return;
+        }
+      
+      const atividades = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATIVIDADES) || '[]');
+      const id = document.getElementById('atividadeId').value;
+      const atividade = {
+        titulo: document.getElementById('atividadeTitulo').value,
+        dificuldade: document.getElementById('atividadeDificuldade').value,
+        descricao: document.getElementById('atividadeDescricao').value,
+        meta: document.getElementById('atividadeMeta').value,
+        categoria: document.getElementById('atividadeCategoria').value,
+        concluida: id ? atividades[id].concluida || false : false,
+        criadoEm: id ? atividades[id].criadoEm : new Date().toISOString(),
+        criancaId: id ? (atividades[id].criancaId || criancaSelecionadaParaAtividade) : criancaSelecionadaParaAtividade,
+        criadoPor: usuarioAtual ? usuarioAtual.id : null
+      };
+      
+      if (id) {
+        atividades[id] = atividade;
+      } else {
+        atividades.push(atividade);
+      }
+      
+      localStorage.setItem(STORAGE_KEYS.ATIVIDADES, JSON.stringify(atividades));
+      bootstrap.Modal.getInstance(document.getElementById('modalAtividade')).hide();
+      criancaSelecionadaParaAtividade = null;
+      document.getElementById('atividade-crianca-info').style.display = 'none';
+      carregarAtividades();
+      atualizarDashboard();
+      atualizarProgresso();
+    }
+
+    function editarAtividade(id) {
+      showModalAtividade(id);
+    }
+
+    function excluirAtividade(id) {
+      if (confirm('Tem certeza que deseja excluir esta atividade?')) {
+        const atividades = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATIVIDADES) || '[]');
+        atividades.splice(id, 1);
+        localStorage.setItem(STORAGE_KEYS.ATIVIDADES, JSON.stringify(atividades));
+        carregarAtividades();
+        atualizarDashboard();
+        atualizarProgresso();
+      }
+    }
+
+    function marcarAtividadeConcluida(id) {
+      const atividades = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATIVIDADES) || '[]');
+      atividades[id].concluida = true;
+      atividades[id].concluidaEm = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEYS.ATIVIDADES, JSON.stringify(atividades));
+      carregarAtividades();
+      atualizarDashboard();
+      atualizarProgresso();
+    }
+
+    // ========== CAA ==========
+    const caaButtons = [
+      { texto: 'Sim', icone: 'bi-check-circle', cor: 'success' },
+      { texto: 'Não', icone: 'bi-x-circle', cor: 'danger' },
+      { texto: 'Quero', icone: 'bi-heart', cor: 'primary' },
+      { texto: 'Preciso', icone: 'bi-hand-index', cor: 'warning' },
+      { texto: 'Água', icone: 'bi-droplet', cor: 'info' },
+      { texto: 'Comida', icone: 'bi-egg-fried', cor: 'warning' },
+      { texto: 'Banheiro', icone: 'bi-door-open', cor: 'primary' },
+      { texto: 'Cansado', icone: 'bi-moon', cor: 'secondary' },
+      { texto: 'Feliz', icone: 'bi-emoji-smile', cor: 'success' },
+      { texto: 'Triste', icone: 'bi-emoji-frown', cor: 'danger' },
+      { texto: 'Ajuda', icone: 'bi-question-circle', cor: 'warning' },
+      { texto: 'Pausa', icone: 'bi-pause-circle', cor: 'info' }
+    ];
+
+    function inicializarCAA() {
+      const container = document.getElementById('grid-caa');
+      container.innerHTML = caaButtons.map((btn, i) => `
+        <div class="col-6 col-md-4 col-lg-3">
+          <button class="btn btn-light caa-button w-100 h-100 d-flex flex-column align-items-center justify-content-center gap-2" 
+                  onclick="selecionarCAA(${i})">
+            <i class="bi ${btn.icone} fs-2 text-${btn.cor}"></i>
+            <span class="fw-bold">${btn.texto}</span>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function selecionarCAA(id) {
+      const btn = caaButtons[id];
+      const mensagem = document.getElementById('caa-mensagem');
+      mensagem.className = `alert alert-${btn.cor} mb-0`;
+      mensagem.innerHTML = `<i class="bi ${btn.icone}"></i> <strong>Mensagem selecionada:</strong> "${btn.texto}"`;
+      
+      // Feedback visual
+      const buttons = document.querySelectorAll('.caa-button');
+      buttons.forEach(b => b.classList.remove('border-primary', 'bg-primary', 'text-white'));
+      buttons[id].classList.add('border-primary', 'bg-primary', 'text-white');
+      
+      // Simular notificação (em produção, integraria com Z-API)
+      console.log(`CAA selecionado: ${btn.texto}`);
+    }
+
+    // ========== PROGRESSO ==========
+    function atualizarProgresso() {
+      const atividades = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATIVIDADES) || '[]');
+      const concluidas = atividades.filter(a => a.concluida).length;
+      const total = atividades.length;
+      const percent = total > 0 ? Math.round((concluidas / total) * 100) : 0;
+      
+      // Atualizar círculo de progresso
+      const circle = document.getElementById('progress-circle');
+      const circumference = 2 * Math.PI * 50;
+      const offset = circumference - (percent / 100) * circumference;
+      if (circle) {
+        circle.style.strokeDashoffset = offset;
+        document.getElementById('progress-percent').textContent = percent + '%';
+      }
+      
+      // Estatísticas
+      const stats = {
+        total: total,
+        concluidas: concluidas,
+        pendentes: total - concluidas,
+        facil: atividades.filter(a => a.dificuldade === 'facil' && a.concluida).length,
+        medio: atividades.filter(a => a.dificuldade === 'medio' && a.concluida).length,
+        dificil: atividades.filter(a => a.dificuldade === 'dificil' && a.concluida).length
+      };
+      
+      const container = document.getElementById('estatisticas');
+      if (container) {
+        container.innerHTML = `
+          <div class="col-md-4">
+            <div class="p-3 bg-light rounded">
+              <div class="h4 mb-0 text-primary">${stats.total}</div>
+              <small class="text-muted">Total de Atividades</small>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 bg-light rounded">
+              <div class="h4 mb-0 text-success">${stats.concluidas}</div>
+              <small class="text-muted">Concluídas</small>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-3 bg-light rounded">
+              <div class="h4 mb-0 text-warning">${stats.pendentes}</div>
+              <small class="text-muted">Pendentes</small>
+            </div>
+          </div>
+        `;
+      }
+      
+      // Histórico
+      const historico = document.getElementById('historico-atividades');
+      if (historico) {
+        const concluidasData = atividades.filter(a => a.concluida).sort((a, b) => 
+          new Date(b.concluidaEm) - new Date(a.concluidaEm)
+        );
+        
+        if (concluidasData.length === 0) {
+          historico.innerHTML = '<p class="text-muted text-center py-4">Nenhum histórico disponível</p>';
+        } else {
+          historico.innerHTML = concluidasData.map(a => `
+            <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+              <div>
+                <strong>${a.titulo}</strong>
+                <small class="text-muted d-block">${a.categoria} • ${a.dificuldade}</small>
+              </div>
+              <small class="text-muted">${new Date(a.concluidaEm).toLocaleDateString('pt-BR')}</small>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function exportarRelatorio() {
+      const atividades = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATIVIDADES) || '[]');
+      const rotinas = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROTINAS) || '[]');
+      const concluidas = atividades.filter(a => a.concluida).length;
+      const total = atividades.length;
+      
+      const relatorio = {
+        data: new Date().toISOString(),
+        resumo: {
+          totalAtividades: total,
+          concluidas: concluidas,
+          percentual: total > 0 ? Math.round((concluidas / total) * 100) : 0,
+          totalRotinas: rotinas.length
+        },
+        atividades: atividades,
+        rotinas: rotinas
+      };
+      
+      const blob = new Blob([JSON.stringify(relatorio, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `relatorio-sapea-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      
+      alert('Relatório exportado com sucesso!');
+    }
+
+    // ========== DASHBOARD ==========
+    function atualizarDashboard() {
+      const rotinas = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROTINAS) || '[]');
+      const atividades = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATIVIDADES) || '[]');
+      const concluidas = atividades.filter(a => a.concluida).length;
+      const total = atividades.length;
+      const percent = total > 0 ? Math.round((concluidas / total) * 100) : 0;
+      
+      document.getElementById('resumo-rotinas').textContent = rotinas.length;
+      document.getElementById('resumo-atividades').textContent = total;
+      document.getElementById('resumo-concluidas').textContent = concluidas;
+      document.getElementById('resumo-progresso').textContent = percent + '%';
+      
+      // Rotinas de hoje
+      const hoje = new Date().toDateString();
+      const rotinasHoje = rotinas.filter(r => {
+        if (r.recorrente) return true;
+        // Aqui poderia verificar se a rotina é de hoje
+        return true;
+      }).slice(0, 5);
+      
+      const containerRotinas = document.getElementById('dashboard-rotinas');
+      if (rotinasHoje.length === 0) {
+        containerRotinas.innerHTML = '<p class="text-muted text-center py-4">Nenhuma rotina agendada para hoje</p>';
+      } else {
+        containerRotinas.innerHTML = rotinasHoje.map(r => `
+          <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+            <div>
+              <strong><i class="bi ${r.icone}"></i> ${r.titulo}</strong>
+              <small class="text-muted d-block">${r.horario}</small>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      // Atividades recentes
+      const recentes = atividades.sort((a, b) => 
+        new Date(b.criadoEm || 0) - new Date(a.criadoEm || 0)
+      ).slice(0, 5);
+      
+      const containerAtividades = document.getElementById('dashboard-atividades');
+      if (recentes.length === 0) {
+        containerAtividades.innerHTML = '<p class="text-muted text-center py-4">Nenhuma atividade registrada</p>';
+      } else {
+        containerAtividades.innerHTML = recentes.map(a => `
+          <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+            <div>
+              <strong>${a.titulo}</strong>
+              <small class="text-muted d-block">${a.categoria} • ${a.dificuldade}</small>
+            </div>
+            ${a.concluida ? '<span class="badge bg-success"><i class="bi bi-check"></i></span>' : '<span class="badge bg-secondary">Pendente</span>'}
+          </div>
+        `).join('');
+      }
+    }
+
+    // ========== HUMOR X ATIVIDADES (OUTUBRO) ==========
+    let chartHumorRef = null;
+    let datasetHumor = null;
+    function inicializarGraficoHumor() {
+      // Simular 30 dias de outubro
+      datasetHumor = simularOutubroHumorAtividades(30);
+      renderizarGraficoHumor();
+    }
+
+    function simularOutubroHumorAtividades(numDias) {
+      const dias = Array.from({ length: numDias }, (_, i) => i + 1);
+      const humor = [];
+      const atividades = [];
+      for (let i = 0; i < numDias; i++) {
+        // Humor aleatório 1..5
+        const h = Math.floor(Math.random() * 5) + 1;
+        humor.push(h);
+        // Atividades com correlação positiva ao humor, com pequena aleatoriedade
+        const base = h + Math.floor(Math.random() * 3) - 1; // h-1 .. h+1
+        atividades.push(Math.max(0, Math.min(8, base)));
+      }
+      const corr = calcularCorrelacao(humor, atividades);
+      return { dias, humor, atividades, corr };
+    }
+
+    function calcularCorrelacao(xs, ys) {
+      const n = xs.length;
+      const mx = xs.reduce((a, b) => a + b, 0) / n;
+      const my = ys.reduce((a, b) => a + b, 0) / n;
+      let num = 0, dx2 = 0, dy2 = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = xs[i] - mx;
+        const dy = ys[i] - my;
+        num += dx * dy;
+        dx2 += dx * dx;
+        dy2 += dy * dy;
+      }
+      const den = Math.sqrt(dx2 * dy2) || 1;
+      return +(num / den).toFixed(2);
+    }
+
+    function renderizarGraficoHumor() {
+      const ctx = document.getElementById('chart-humor');
+      if (!ctx || !datasetHumor) return;
+      const labels = datasetHumor.dias.map(d => d.toString().padStart(2, '0'));
+      const dataHumor = datasetHumor.humor;
+      const dataAtv = datasetHumor.atividades;
+      const corrEl = document.getElementById('mood-corr');
+      if (corrEl) corrEl.textContent = datasetHumor.corr;
+      
+      const data = {
+        labels,
+        datasets: [
+          {
+            type: 'line',
+            label: 'Humor (1–5)',
+            data: dataHumor,
+            borderColor: '#3f8cff',
+            backgroundColor: 'rgba(63,140,255,0.18)',
+            yAxisID: 'yHumor',
+            tension: 0.25,
+            pointRadius: 3,
+            pointHoverRadius: 6,
+            borderWidth: 2,
+            fill: true
+          },
+          {
+            type: 'bar',
+            label: 'Atividades/dia',
+            data: dataAtv,
+            backgroundColor: 'rgba(16,185,129,0.6)',
+            borderColor: 'rgba(16,185,129,1)',
+            borderWidth: 1,
+            yAxisID: 'yAtv',
+            borderRadius: 6,
+            barThickness: 'flex',
+            maxBarThickness: 22,
+            categoryPercentage: 0.6,
+            barPercentage: 0.6
+          }
+        ]
+      };
+      const options = {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          yHumor: {
+            type: 'linear',
+            position: 'left',
+            min: 1,
+            max: 5,
+            ticks: { stepSize: 1, color: '#6b7280' },
+            grid: { color: 'rgba(0,0,0,0.06)' },
+            title: { display: true, text: 'Humor', color: '#374151' }
+          },
+          yAtv: {
+            type: 'linear',
+            position: 'right',
+            min: 0,
+            suggestedMax: 8,
+            grid: { drawOnChartArea: false },
+            ticks: { color: '#6b7280' },
+            title: { display: true, text: 'Atividades', color: '#374151' }
+          },
+          x: { 
+            title: { display: true, text: 'Dia de Outubro', color: '#374151' },
+            ticks: { color: '#6b7280', maxRotation: 0 },
+            grid: { color: 'rgba(0,0,0,0.04)' }
+          }
+        },
+        plugins: {
+          legend: { position: 'top', labels: { usePointStyle: true, color: '#374151' } },
+          tooltip: {
+            backgroundColor: 'rgba(17,24,39,0.92)',
+            titleColor: '#fff',
+            bodyColor: '#e5e7eb',
+            callbacks: {
+              afterBody: (items) => {
+                const idx = items[0].dataIndex;
+                const h = dataHumor[idx];
+                const mapa = {1:'depressivo',2:'triste',3:'moderado',4:'alegre',5:'feliz'};
+                return `Humor: ${mapa[h]}`;
+              }
+            }
+          }
+        }
+      };
+      if (chartHumorRef) chartHumorRef.destroy();
+      chartHumorRef = new Chart(ctx, { type: 'bar', data, options });
+    }
+
+    // ========== EMERGÊNCIA ==========
+    function mostrarEmergencia() {
+      const modal = new bootstrap.Modal(document.getElementById('modalEmergencia'));
+      document.getElementById('emergencia-resultado').innerHTML = '';
+      modal.show();
+    }
+
+    function acaoEmergencia(acao) {
+      const acoes = {
+        'preciso-ajuda': 'Solicitação de ajuda registrada. Um responsável será notificado.',
+        'nao-estou-bem': 'Registrado: não estou bem. Ajuda será enviada em breve.',
+        'preciso-pausa': 'Pausa solicitada. Você pode fazer uma pausa agora.',
+        'contato-responsavel': 'Solicitação de contato enviada. Um responsável será contatado via Z-API.'
+      };
+      
+      const resultado = document.getElementById('emergencia-resultado');
+      resultado.className = 'alert alert-info mt-3';
+      resultado.innerHTML = `<i class="bi bi-info-circle"></i> ${acoes[acao]}`;
+      
+      // Simular envio via Z-API (em produção, faria requisição real)
+      console.log(`Emergência: ${acao} - Simulando envio via Z-API`);
+      
+      setTimeout(() => {
+        bootstrap.Modal.getInstance(document.getElementById('modalEmergencia')).hide();
+      }, 2000);
+    }
+
+    // ========== UTILITÁRIOS ==========
+    function carregarDados() {
+      // Carregar dados iniciais se necessário
+      if (!localStorage.getItem(STORAGE_KEYS.ROTINAS)) {
+        // Dados de exemplo (opcional)
+      }
+    }
+  </script>
+</body>
+</html>
+
